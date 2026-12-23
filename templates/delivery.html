@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Лог доставки уведомлений</h2>
+<p class="form-subtitle">История отправки в Telegram по каждому студенту.</p>
+
+<table class="students-table">
+    <thead>
+        <tr>
+            <th>Уведомление</th>
+            <th>Студент</th>
+            <th>Канал</th>
+            <th>Статус</th>
+            <th>Время</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r['title'] }}</td>
+            <td>{{ r['full_name'] }}</td>
+            <td>{{ r['channel'] }}</td>
+            <td>
+                {% if r['status'] == 'Доставлено' %}
+                    <span class="badge badge-Обычное">✅ {{ r['status'] }}</span>
+                {% else %}
+                    <span class="badge badge-Критично">❌ {{ r['status'] }}</span>
+                {% endif %}
+            </td>
+            <td>{{ r['sent_at'] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-cell">Лог пуст.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

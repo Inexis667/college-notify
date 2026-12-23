@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Список уведомлений</h2>
+    <a href="{{ url_for('create') }}" class="btn btn-primary">+ Новое уведомление</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Всего</span>
+        <span class="stat-value">{{ stats.total }}</span>
+    </div>
+    <div class="stat-card stat-critical">
+        <span class="stat-label">Критично</span>
+        <span class="stat-value">{{ stats.critical }}</span>
+    </div>
+    <div class="stat-card stat-high">
+        <span class="stat-label">Высокое</span>
+        <span class="stat-value">{{ stats.high }}</span>
+    </div>
+    <div class="stat-card stat-normal">
+        <span class="stat-label">Обычное</span>
+        <span class="stat-value">{{ stats.normal }}</span>
+    </div>
+</div>
+
+<form method="get" class="filter-form">
+    <input type="text" name="search" placeholder="Поиск по заголовку или тексту..." value="{{ search }}">
+    <select name="priority">
+        <option value="">Все приоритеты</option>
+        <option value="Критично" {% if priority_filter == 'Критично' %}selected{% endif %}>Критично</option>
+        <option value="Высокое" {% if priority_filter == 'Высокое' %}selected{% endif %}>Высокое</option>
+        <option value="Обычное" {% if priority_filter == 'Обычное' %}selected{% endif %}>Обычное</option>
+    </select>
+    <select name="group">
+        <option value="">Все группы</option>
+        {% for g in groups %}
+            <option value="{{ g['id'] }}" {% if group_filter == g['id']|string %}selected{% endif %}>{{ g['name'] }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Применить</button>
+</form>
+
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>Уведомления по приоритетам</h3>
+        <canvas id="priorityChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <h3>Уведомления по группам</h3>
+        <canvas id="groupChart"></canvas>
+    </div>
+</div>
+
+{% if notifications %}
+    <div class="notifications-list">
+    {% for n in notifications %}
+        <div class="card priority-{{ n['priority'] }}">
+            <div class="card-header">
+                <h3>{{ n['title'] }}</h3>
+                <span class="badge badge-{{ n['priority'] }}">{{ n['priority'] }}</span>
+            </div>
+            <div class="card-meta">
+                <span>📚 Группа: <b>{{ n['group_name'] }}</b></span>
+                <span>🕒 {{ n['created_at'] }}</span>
+                <span>✅ Прочитано: <b>{{ n['read_count'] }} / {{ n['total_students'] }}</b></span>
+            </div>
+            <p class="ai-summary"><b>🤖 ИИ-резюме:</b> {{ n['ai_summary'] }}</p>
+            <div class="tags">
+                {% for tag in n['tags'].split(', ') %}
+                    <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            <p class="card-text">{{ n['text'] }}</p>
+
+            <div class="card-actions">
+                {% set group_students = all_students | selectattr('group_id', 'equalto', n['group_id']) | list %}
+                {% if group_students %}
+                <form method="post" action="{{ url_for('mark_read', notification_id=n['id']) }}" class="read-form">
+                    <select name="student_id" required>
+                        <option value="">Выберите студента...</option>
+                        {% for s in group_students %}
+                            <option value="{{ s['id'] }}">{{ s['full_name'] }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-secondary btn-sm">Отметить прочитанным</button>
+                </form>
+                {% else %}
+                <span class="empty-cell">В группе пока нет студентов — добавьте их в разделе «Группы»</span>
+                {% endif %}
+
+                <button type="button" class="btn btn-danger btn-sm"
+                        onclick="openConfirm('Удалить уведомление «{{ n['title'] }}»?',
+                                             '{{ url_for('delete_notification', notification_id=n['id']) }}')">
+                    Удалить
+                </button>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Уведомлений пока нет. Создайте первое!</p>
+    </div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('priorityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Критично', 'Высокое', 'Обычное'],
+        datasets: [{
+            data: [{{ stats.critical }}, {{ stats.high }}, {{ stats.normal }}],
+            backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6']
+        }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('groupChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for g in group_stats %}'{{ g["name"] }}',{% endfor %}],
+        datasets: [{
+            label: 'Уведомлений',
+            data: [{% for g in group_stats %}{{ g["notif_count"] }},{% endfor %}],
+            backgroundColor: '#2563eb'
+        }]
+    },
+    options: { plugins: { legend: { display: false } } }
+});
+</script>
+
+{% include "_confirm_modal.html" %}
+{% endblock %}

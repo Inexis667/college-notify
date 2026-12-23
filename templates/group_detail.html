@@ -1,0 +1,74 @@
+\{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('groups') }}" class="back-link">← Все группы</a>
+        <h2>Группа {{ group['name'] }}</h2>
+        <p class="form-subtitle">Куратор: {{ group['curator'] or '—' }}</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('edit_group', group_id=group['id']) }}" class="btn btn-secondary">✏️ Редактировать</a>
+        <button type="button" class="btn btn-danger"
+                onclick="openConfirm('Удалить группу «{{ group['name'] }}»? Все студенты и уведомления этой группы будут удалены безвозвратно.',
+                                     '{{ url_for('delete_group', group_id=group['id']) }}')">
+            🗑 Удалить группу
+        </button>
+    </div>
+</div>
+
+<div class="group-layout">
+    <div class="group-panel">
+        <h3>Студенты ({{ students|length }})</h3>
+        <form method="post" action="{{ url_for('add_student', group_id=group['id']) }}" class="inline-form">
+            <input type="text" name="full_name" placeholder="ФИО студента" required>
+            <input type="text" name="telegram_id" placeholder="Telegram ID (опционально)">
+            <button type="submit" class="btn btn-primary">Добавить</button>
+        </form>
+
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th>ФИО</th>
+                    <th>Telegram ID</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s['full_name'] }}</td>
+                    <td><code>{{ s['telegram_id'] }}</code></td>
+                    <td>
+                        <button type="button" class="btn-delete"
+                                onclick="openConfirm('Удалить студента «{{ s['full_name'] }}» из группы?',
+                                                     '{{ url_for('delete_student', group_id=group['id'], student_id=s['id']) }}')">
+                            Удалить
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="empty-cell">Студентов пока нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="group-panel">
+        <h3>Уведомления группы</h3>
+        {% if notifications %}
+            {% for n in notifications %}
+                <div class="mini-card priority-{{ n['priority'] }}">
+                    <b>{{ n['title'] }}</b>
+                    <span class="badge badge-{{ n['priority'] }}">{{ n['priority'] }}</span>
+                    <p>{{ n['ai_summary'] }}</p>
+                    <small>{{ n['created_at'] }}</small>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-cell">Уведомлений пока нет.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% include "_confirm_modal.html" %}
+{% endblock %}

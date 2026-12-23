@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+    <h2>Создать уведомление</h2>
+    <p class="form-subtitle">ИИ автоматически определит приоритет, теги и сделает краткое резюме после отправки.</p>
+
+    <form method="post" class="notification-form">
+        <label>Группа получателей
+            <select name="group_id" required>
+                <option value="all">🌐 Все группы (массовая рассылка)</option>
+                {% for g in groups %}
+                    <option value="{{ g['id'] }}">{{ g['name'] }} (куратор: {{ g['curator'] or '—' }})</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Заголовок
+            <input type="text" name="title" placeholder="Например: Сдача курсовых работ" required>
+        </label>
+
+        <label>Текст уведомления
+            <textarea name="text" rows="6" placeholder="Опишите событие подробно. Например: В пятницу в 10:00 состоится обязательная сдача курсовых работ. Явка строго обязательна." required></textarea>
+        </label>
+
+        <div class="ai-hint">
+            🤖 <b>ИИ-анализ:</b> слова «экзамен», «дедлайн», «обязательно» → приоритет <b>Критично</b>; «замена», «перенос», «собрание» → <b>Высокое</b>; остальное → <b>Обычное</b>.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">🚀 Отправить уведомление</button>
+    </form>
+</div>
+{% endblock %}

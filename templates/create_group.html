@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+    <h2>Создать группу</h2>
+    <p class="form-subtitle">Добавьте новую учебную группу в систему.</p>
+
+    <form method="post" class="notification-form">
+        <label>Название группы
+            <input type="text" name="name" placeholder="Например: П-401" required>
+        </label>
+        <label>Куратор
+            <input type="text" name="curator" placeholder="Фамилия И.О.">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Создать группу</button>
+    </form>
+</div>
+{% endblock %}

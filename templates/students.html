@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Все студенты</h2>
+<p class="form-subtitle">Полный список студентов по всем группам.</p>
+
+<form method="get" class="filter-form">
+    <input type="text" name="search" placeholder="Поиск по ФИО, группе или Telegram ID..." value="{{ search }}">
+    <button type="submit" class="btn btn-secondary">Найти</button>
+</form>
+
+{% if students %}
+<table class="students-table">
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Группа</th>
+            <th>Telegram ID</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in students %}
+        <tr>
+            <td>{{ s['full_name'] }}</td>
+            <td>
+                <a href="{{ url_for('group_detail', group_id=s['group_id']) }}" class="back-link">{{ s['group_name'] }}</a>
+            </td>
+            <td><code>{{ s['telegram_id'] }}</code></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p>Студенты не найдены.</p>
+</div>
+{% endif %}
+{% endblock %}

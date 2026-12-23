@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Учебные группы</h2>
+    <a href="{{ url_for('create_group') }}" class="btn btn-primary">+ Создать группу</a>
+</div>
+
+<form method="get" class="filter-form">
+    <input type="text" name="search" placeholder="Поиск по названию группы или куратору..." value="{{ search }}">
+    <button type="submit" class="btn btn-secondary">Найти</button>
+</form>
+
+{% if groups %}
+<div class="groups-grid">
+    {% for g in groups %}
+    <div class="group-card">
+        <a href="{{ url_for('group_detail', group_id=g['id']) }}" class="group-card-link">
+            <h3>{{ g['name'] }}</h3>
+            <p class="group-curator">Куратор: {{ g['curator'] or '—' }}</p>
+            <div class="group-footer">
+                <span>👥 {{ g['students_count'] }} студентов</span>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+        <div class="group-card-actions">
+            <a href="{{ url_for('edit_group', group_id=g['id']) }}" class="btn-mini">✏️</a>
+            <button type="button" class="btn-mini btn-mini-danger"
+                    onclick="openConfirm('Удалить группу «{{ g['name'] }}»? Все студенты и уведомления будут удалены.',
+                                         '{{ url_for('delete_group', group_id=g['id']) }}')">
+                🗑
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Группы не найдены.</p>
+</div>
+{% endif %}
+
+{% include "_confirm_modal.html" %}
+{% endblock %}

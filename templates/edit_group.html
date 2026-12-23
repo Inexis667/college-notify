@@ -1,0 +1,18 @@
+\{% extends "base.html" %}
+{% block content %}
+<div class="form-card">
+    <a href="{{ url_for('group_detail', group_id=group['id']) }}" class="back-link">← Назад к группе</a>
+    <h2>Редактировать группу</h2>
+    <p class="form-subtitle">Измените название или куратора. Все студенты и уведомления сохранятся.</p>
+
+    <form method="post" class="notification-form">
+        <label>Название группы
+            <input type="text" name="name" value="{{ group['name'] }}" required>
+        </label>
+        <label>Куратор
+            <input type="text" name="curator" value="{{ group['curator'] or '' }}" placeholder="Фамилия И.О.">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">💾 Сохранить изменения</button>
+    </form>
+</div>
+{% endblock %}

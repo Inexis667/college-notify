@@ -1,0 +1,26 @@
+<div id="confirmModal" class="modal-overlay" style="display: none;">
+    <div class="modal-box">
+        <h3>Подтвердите действие</h3>
+        <p id="confirmText">Вы уверены?</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeConfirm()">Отмена</button>
+            <form id="confirmForm" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">Да, удалить</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openConfirm(text, actionUrl) {
+    document.getElementById('confirmText').textContent = text;
+    document.getElementById('confirmForm').action = actionUrl;
+    document.getElementById('confirmModal').style.display = 'flex';
+}
+function closeConfirm() {
+    document.getElementById('confirmModal').style.display = 'none';
+}
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+    if (e.target === this) closeConfirm();
+});
+</script>
